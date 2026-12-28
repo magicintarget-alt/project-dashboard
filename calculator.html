@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор юнит-экономики</title>
+<style>
+  :root {
+    --card: #ffffff;
+    --text: #3d5a5c;
+    --muted: #7a9a9c;
+    --accent: #3d8b8b;
+    --soft: #e8f4f4;
+    --bg: #f7f3ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 20px;
+  }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { font-size: 2rem; font-weight: 700; color: var(--accent); }
+  header p { color: var(--muted); margin-top: 6px; }
+
+  .mode-switch {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .mode-btn {
+    padding: 12px 28px;
+    border-radius: 24px;
+    border: 2px solid #a8d4d4;
+    background: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  .mode-btn.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 780px) { .container { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(61, 139, 139, 0.08);
+  }
+  .card h2 {
+    font-size: 1.2rem;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+
+  .input-group { margin-bottom: 16px; }
+  .input-group label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .input-group input, .input-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #c5e0e0;
+    border-radius: 16px;
+    font-size: 1rem;
+    outline: none;
+    background: #fafcfc;
+  }
+  .input-group input:focus, .input-group select:focus {
+    border-color: var(--accent);
+  }
+
+  .results .metric {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #e8f4f4;
+    font-size: 0.95rem;
+  }
+  .results .metric:last-child { border-bottom: none; }
+  .results .metric .value { font-weight: 700; color: var(--accent); }
+  .big-result {
+    background: var(--soft);
+    border-radius: 20px;
+    padding: 16px;
+    text-align: center;
+    margin-top: 12px;
+  }
+  .big-result .label { font-size: 0.85rem; color: var(--muted); }
+  .big-result .number { font-size: 1.8rem; font-weight: 700; color: var(--accent); margin-top: 4px; }
+
+  .note {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Калькулятор юнит-экономики</h1>
+  <p>Бизнес-план для клиента: сколько вложить и сколько заработать</p>
+</header>
+
+<div class="mode-switch">
+  <button class="mode-btn active" onclick="setMode('contracts', this)">По договорам</button>
+  <button class="mode-btn" onclick="setMode('leads', this)">По заявкам</button>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h2>Входные данные</h2>
+
+    <div class="input-group">
+      <label id="targetLabel">Желаемое количество договоров</label>
+      <input type="number" id="target" value="10" min="1" oninput="calculate()">
+    </div>
+
+    <div class="input-group">
+      <label>Средний чек (₽)</label>
+      <input type="number" id="avgCheck" value="250000" min="0" oninput="calculate()">
+    </div>
+
+    <div class="input-group">
+      <label>Город</label>
+      <select id="city" onchange="calculate()">
+        <option value="3000">Москва / Санкт-Петербург (3000 ₽)</option>
+        <option value="1500" selected>Другие города (1500 ₽)</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Конверсия заявка → договор (%)</label>
+      <input type="number" id="conversion" value="15" min="1" max="100" oninput="calculate()">
+      <div class="note">по умолчанию 15%</div>
+    </div>
+  </div>
+
+  <div class="card results">
+    <h2>Результат</h2>
+    <div class="metric"><span>Нужно заявок</span><span class="value" id="leadsNeeded">—</span></div>
+    <div class="metric"><span>Цена заявки</span><span class="value" id="cpl">—</span></div>
+    <div class="metric"><span>Бюджет на рекламу</span><span class="value" id="budget">—</span></div>
+    <div class="metric"><span>Ожидаемые договоры</span><span class="value" id="contracts">—</span></div>
+    <div class="metric"><span>Выручка</span><span class="value" id="revenue">—</span></div>
+    <div class="metric"><span>Прибыль</span><span class="value" id="profit">—</span></div>
+    <div class="metric"><span>Цена одного договора</span><span class="value" id="cpo">—</span></div>
+
+    <div class="big-result">
+      <div class="label">ROI</div>
+      <div class="number" id="roi">—</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let mode = 'contracts';
+
+function setMode(newMode, btn) {
+  mode = newMode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const label = document.getElementById('targetLabel');
+  const input = document.getElementById('target');
+  if (mode === 'contracts') {
+    label.textContent = 'Желаемое количество договоров';
+    input.value = 10;
+  } else {
+    label.textContent = 'Желаемое количество заявок';
+    input.value = 50;
+  }
+  calculate();
+}
+
+function formatMoney(num) {
+  if (isNaN(num) || !isFinite(num)) return '—';
+  return Math.round(num).toLocaleString('ru-RU') + ' ₽';
+}
+
+function calculate() {
+  const target = parseFloat(document.getElementById('target').value) || 0;
+  const avgCheck = parseFloat(document.getElementById('avgCheck').value) || 0;
+  const cpl = parseFloat(document.getElementById('city').value);
+  const conversion = (parseFloat(document.getElementById('conversion').value) || 15) / 100;
+
+  let leads, contracts, budget, revenue, profit, cpo, roi;
+
+  if (mode === 'contracts') {
+    contracts = target;
+    leads = conversion > 0 ? contracts / conversion : 0;
+    budget = leads * cpl;
+    revenue = contracts * avgCheck;
+  } else {
+    leads = target;
+    contracts = leads * conversion;
+    budget = leads * cpl;
+    revenue = contracts * avgCheck;
+  }
+
+  profit = revenue - budget;
+  cpo = contracts > 0 ? budget / contracts : 0;
+  roi = budget > 0 ? (profit / budget) * 100 : 0;
+
+  document.getElementById('leadsNeeded').textContent = Math.round(leads).toLocaleString('ru-RU');
+  document.getElementById('cpl').textContent = formatMoney(cpl);
+  document.getElementById('budget').textContent = formatMoney(budget);
+  document.getElementById('contracts').textContent = Math.round(contracts * 10) / 10;
+  document.getElementById('revenue').textContent = formatMoney(revenue);
+  document.getElementById('profit').textContent = formatMoney(profit);
+  document.getElementById('cpo').textContent = formatMoney(cpo);
+  document.getElementById('roi').textContent = Math.round(roi) + '%';
+}
+
+calculate();
+</script>
+</body>
+</html>
