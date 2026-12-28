@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Дашборд проектов</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
   :root {
     --card: #ffffff;
@@ -149,6 +150,10 @@
     font-size: 0.85rem;
     color: var(--text);
     cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .btn:hover { background: #fce7f3; }
   .motto {
@@ -251,9 +256,9 @@
     “ Каждая кампания — это шаг к новым возможностям ❤️ ”
   </div>
   <div class="bottom-actions">
-    <button class="btn">📄 Экспорт отчёта</button>
-    <button class="btn">⬇️ Скачать данные</button>
-    <button class="btn">⭐ Избранные отчёты</button>
+    <button class="btn" onclick="exportExcel()">📄 Экспорт отчёта</button>
+    <button class="btn" onclick="downloadNumbers()">⬇️ Скачать данные</button>
+    <a href="https://docs.google.com/spreadsheets/d/1RtrUiaVPgRM4-zarFF4KmgfOwqxHZlqIZcfQ2b59OSk/edit" target="_blank" class="btn">⭐ Избранные отчёты</a>
   </div>
   <div class="motto">✨ Звезды должны сиять, а не выгорать. 🍸✨</div>
 </div>
@@ -263,13 +268,19 @@ const pink = '#ec4899';
 const soft = '#f9a8d4';
 const lighter = '#fbcfe8';
 
+const projectsData = [
+  { project: 'Ульяновск', spend: 6828, leads: 5, subs: 0, measurements: 0, cpl: 1366 },
+  { project: 'Арбел ВК', spend: 24929, leads: 8, subs: 29, measurements: 1, cpl: 3116 },
+  { project: 'Арбел Яндекс', spend: 653, leads: 1, subs: 9, measurements: 0, cpl: 653 }
+];
+
 new Chart(document.getElementById('spendChart'), {
   type: 'bar',
   data: {
-    labels: ['Ульяновск', 'Арбел ВК', 'Арбел Яндекс'],
+    labels: projectsData.map(p => p.project),
     datasets: [{
       label: 'Расход, ₽',
-      data: [6828, 24929, 653],
+      data: projectsData.map(p => p.spend),
       backgroundColor: [pink, soft, lighter],
       borderRadius: 14,
       barThickness: 34
@@ -285,9 +296,9 @@ new Chart(document.getElementById('spendChart'), {
 new Chart(document.getElementById('leadsChart'), {
   type: 'doughnut',
   data: {
-    labels: ['Ульяновск', 'Арбел ВК', 'Арбел Яндекс'],
+    labels: projectsData.map(p => p.project),
     datasets: [{
-      data: [5, 8, 1],
+      data: projectsData.map(p => p.leads),
       backgroundColor: [pink, soft, lighter],
       borderWidth: 0
     }]
@@ -297,6 +308,26 @@ new Chart(document.getElementById('leadsChart'), {
     plugins: { legend: { position: 'bottom' } }
   }
 });
+
+function exportExcel() {
+  const ws = XLSX.utils.json_to_sheet(projectsData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Отчёт');
+  XLSX.writeFile(wb, 'dashboard_report.xlsx');
+}
+
+function downloadNumbers() {
+  let text = 'Проект | Расход | Заявки | Подписки | Замеры | Цена лида\n';
+  projectsData.forEach(p => {
+    text += `${p.project} | ${p.spend} | ${p.leads} | ${p.subs} | ${p.measurements} | ${p.cpl}\n`;
+  });
+  text += `\nИтого: потрачено 32410 ₽, заявок 14, средняя цена 2315 ₽`;
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'numbers.txt';
+  a.click();
+}
 </script>
 </body>
 </html>
