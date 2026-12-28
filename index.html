@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дашборд проектов</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --bg: #fff5f7;
+    --card: #ffffff;
+    --pink: #f9a8d4;
+    --pink-soft: #fce7f3;
+    --text: #4a4458;
+    --muted: #8b7e99;
+    --accent: #ec4899;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #fff5f7 0%, #fce7f3 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px 20px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  header h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  header p { color: var(--muted); font-size: 0.95rem; }
+
+  .summary {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .summary-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 18px 26px;
+    min-width: 170px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(236, 72, 153, 0.08);
+  }
+  .summary-card .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .summary-card .value { font-size: 1.7rem; font-weight: 700; color: var(--accent); }
+
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 22px;
+    box-shadow: 0 4px 20px rgba(236, 72, 153, 0.08);
+  }
+  .card h2 {
+    font-size: 1.2rem;
+    margin-bottom: 14px;
+    color: var(--accent);
+  }
+  .metric { display: flex; justify-content: space-between; margin: 9px 0; font-size: 0.95rem; }
+  .metric .val { font-weight: 600; }
+  .price { color: var(--accent); }
+
+  .charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .chart-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 4px 20px rgba(236, 72, 153, 0.08);
+  }
+  .chart-card h3 { margin-bottom: 10px; font-size: 1.05rem; color: var(--accent); }
+  @media (max-width: 760px) {
+    .charts { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Дашборд проектов</h1>
+  <p>Неделя 21–27 декабря 2026</p>
+</header>
+
+<div class="summary">
+  <div class="summary-card">
+    <div class="label">Потрачено всего</div>
+    <div class="value">32 410 ₽</div>
+  </div>
+  <div class="summary-card">
+    <div class="label">Заявок всего</div>
+    <div class="value">14</div>
+  </div>
+  <div class="summary-card">
+    <div class="label">Средняя цена заявки</div>
+    <div class="value">2 315 ₽</div>
+  </div>
+</div>
+
+<div class="projects">
+  <div class="card">
+    <h2>Ульяновск</h2>
+    <div class="metric"><span>Расход</span><span class="val">6 828 ₽</span></div>
+    <div class="metric"><span>Заявки</span><span class="val">5</span></div>
+    <div class="metric"><span>Подписки</span><span class="val">0</span></div>
+    <div class="metric"><span>Замеры</span><span class="val">0</span></div>
+    <div class="metric"><span>Цена лида</span><span class="val price">1 366 ₽</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Арбел ВК</h2>
+    <div class="metric"><span>Расход</span><span class="val">24 929 ₽</span></div>
+    <div class="metric"><span>Заявки</span><span class="val">8</span></div>
+    <div class="metric"><span>Подписки</span><span class="val">29</span></div>
+    <div class="metric"><span>Замеры</span><span class="val">1</span></div>
+    <div class="metric"><span>Цена лида</span><span class="val price">3 116 ₽</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Арбел Яндекс</h2>
+    <div class="metric"><span>Расход</span><span class="val">653 ₽</span></div>
+    <div class="metric"><span>Заявки</span><span class="val">1</span></div>
+    <div class="metric"><span>Подписки</span><span class="val">9</span></div>
+    <div class="metric"><span>Замеры</span><span class="val">0</span></div>
+    <div class="metric"><span>Цена лида</span><span class="val price">653 ₽</span></div>
+  </div>
+</div>
+
+<div class="charts">
+  <div class="chart-card">
+    <h3>Расход по проектам</h3>
+    <canvas id="spendChart"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>Заявки по проектам</h3>
+    <canvas id="leadsChart"></canvas>
+  </div>
+</div>
+
+<script>
+const pink = '#ec4899';
+const soft = '#f9a8d4';
+const lighter = '#fbcfe8';
+
+new Chart(document.getElementById('spendChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Ульяновск', 'Арбел ВК', 'Арбел Яндекс'],
+    datasets: [{
+      label: 'Расход, ₽',
+      data: [6828, 24929, 653],
+      backgroundColor: [pink, soft, lighter],
+      borderRadius: 12,
+      barThickness: 36
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, grid: { color: '#fce7f3' } }, x: { grid: { display: false } } }
+  }
+});
+
+new Chart(document.getElementById('leadsChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Ульяновск', 'Арбел ВК', 'Арбел Яндекс'],
+    datasets: [{
+      data: [5, 8, 1],
+      backgroundColor: [pink, soft, lighter],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom' } }
+  }
+});
+</script>
+</body>
+</html>
